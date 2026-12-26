@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bedrock Pack Importer</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <span class="logo-top"></span>
+          <span class="logo-left"></span>
+          <span class="logo-right"></span>
+        </div>
+        <div>
+          <h1>Bedrock Pack Importer</h1>
+          <p>Batch-import Minecraft Bedrock texture packs in one click</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="ghost" id="btn-refresh" type="button">Rescan</button>
+      </div>
+    </header>
+
+    <section class="install-card">
+      <div class="install-head">
+        <span class="eyebrow">Minecraft Bedrock</span>
+        <div class="pills" id="install-pills"></div>
+      </div>
+      <div class="path-row">
+        <div class="path-meta">
+          <div class="path-label">resource_packs</div>
+          <div class="path-value" id="resource-path">Looking for Minecraft Bedrock…</div>
+        </div>
+        <div class="pack-count" id="pack-count">0 installed</div>
+        <button class="secondary" id="btn-browse" type="button">Browse…</button>
+        <button class="secondary" id="btn-open" type="button">Open Folder</button>
+      </div>
+    </section>
+
+    <section class="dropzone" id="dropzone">
+      <div class="drop-copy">
+        <strong>Drop packs here</strong>
+        <span>.mcpack, .mcaddon, and .zip — files or folders</span>
+      </div>
+      <div class="drop-actions">
+        <button class="primary" id="btn-add" type="button">Add Packs</button>
+        <button class="secondary" id="btn-add-folder" type="button">Add Folder</button>
+      </div>
+    </section>
+
+    <section class="queue-card">
+      <div class="queue-toolbar">
+        <div>
+          <h2>Import queue</h2>
+          <p id="queue-summary">No packs queued</p>
+        </div>
+        <div class="queue-tools">
+          <label class="toggle">
+            <input type="checkbox" id="overwrite-toggle" />
+            <span>Overwrite existing packs</span>
+          </label>
+          <span class="hint" id="dup-hint">Skip duplicates</span>
+          <button class="ghost" id="btn-clear" type="button">Clear queue</button>
+          <button class="primary" id="btn-import" type="button">Import Packs</button>
+        </div>
+      </div>
+      <div class="queue-list" id="queue-list"></div>
+    </section>
+
+    <section class="progress-card">
+      <div class="progress-head">
+        <span id="progress-label">Idle</span>
+        <span id="progress-counts">0 imported · 0 skipped · 0 failed</span>
+      </div>
+      <div class="bar"><div class="bar-fill" id="bar-fill"></div></div>
+      <p class="import-tip" id="import-tip" hidden>Restart Minecraft if it's currently open so newly imported packs show up in Settings → Global Resources.</p>
+      <details class="log">
+        <summary>Technical log</summary>
+        <pre id="log"></pre>
+      </details>
+    </section>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

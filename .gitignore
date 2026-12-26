@@ -1,0 +1,9 @@
+# Local build artifacts
+*.exe
+/dist/
+/build/
+/tmp/
+.DS_Store
+
+# Keep the prebuilt Windows release binary
+!releases/Bedrock-Pack-Importer.exe

@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish (for example v1.0.1). Leave empty when running from a v* tag.
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build Windows amd64 executable
+        env:
+          GOOS: windows
+          GOARCH: amd64
+          CGO_ENABLED: "0"
+        run: go build -ldflags="-H windowsgui -s -w" -o Bedrock-Pack-Importer.exe ./cmd/importer
+
+      - name: Resolve release tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          if [ -n "${INPUT_TAG}" ]; then
+            TAG="${INPUT_TAG}"
+          elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            echo "Provide a v* tag via the tag input, or run this workflow from a v* tag."
+            exit 1
+          fi
+
+          if [[ "${TAG}" != v* ]]; then
+            echo "Release tag must start with v: ${TAG}"
+            exit 1
+          fi
+
+          echo "name=${TAG}" >> "${GITHUB_OUTPUT}"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.name }}
+        run: |
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" Bedrock-Pack-Importer.exe --clobber
+          else
+            gh release create "${TAG}" \
+              --title "Bedrock Pack Importer ${TAG}" \
+              --notes "Windows x64 build of Bedrock Pack Importer ${TAG}. Download Bedrock-Pack-Importer.exe and double-click it to run." \
+              Bedrock-Pack-Importer.exe
+          fi

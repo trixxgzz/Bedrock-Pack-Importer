@@ -1,0 +1,45 @@
+name: Publish initial release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-v1:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create v1.0.0 if it does not exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            echo "Release v1.0.0 already exists; skipping."
+            exit 0
+          fi
+
+          cat > /tmp/release-notes.md <<'EOF'
+          First public release of Bedrock Pack Importer.
+
+          Download `Bedrock-Pack-Importer.exe` and double-click it to run. The app is a single standalone Windows 10/11 x64 executable: no installer and no administrator or UAC prompt. It uses the built-in Windows Edge WebView2 runtime.
+
+          What you can do:
+          - Auto-detect Minecraft Bedrock GDK folders under `Users\Shared\games\com.mojang` and legacy UWP pack folders
+          - Batch-import `.mcpack`, `.mcaddon`, and `.zip` files
+          - Import resource, behavior, and skin packs
+          - Skip or overwrite packs that are already installed (UUID and folder matching)
+          - Drag and drop packs, or use the native file picker
+          - Override the pack folder and open it with one click
+          EOF
+
+          gh release create v1.0.0 \
+            --title "Bedrock Pack Importer v1.0.0" \
+            --notes-file /tmp/release-notes.md \
+            releases/Bedrock-Pack-Importer.exe
